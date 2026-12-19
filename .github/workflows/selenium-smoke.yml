@@ -1,0 +1,43 @@
+
+name: Selenium Java BDD Smoke
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '01-selenium-java-bdd/**'
+      - '.github/workflows/selenium-smoke.yml'
+
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '01-selenium-java-bdd/**'
+      - '.github/workflows/selenium-smoke.yml'
+
+  workflow_dispatch:
+
+jobs:
+  selenium-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run Selenium Cucumber tests (Headless)
+        run: mvn -f 01-selenium-java-bdd/pom.xml test -Dheadless=true
+
+      - name: Upload Cucumber HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-cucumber-report
+          path: 01-selenium-java-bdd/target/cucumber-reports/
+          retention-days: 7
