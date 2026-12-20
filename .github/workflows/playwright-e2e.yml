@@ -1,0 +1,49 @@
+name: Playwright E2E Smoke
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '02-playwright-ts/**'
+      - '.github/workflows/playwright-e2e.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '02-playwright-ts/**'
+      - '.github/workflows/playwright-e2e.yml'
+  workflow_dispatch:
+
+jobs:
+  playwright-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02-playwright-ts
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          cache-dependency-path: 02-playwright-ts/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npx playwright test
+
+      - name: Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-report
+          path: 02-playwright-ts/playwright-report/
+          retention-days: 7
